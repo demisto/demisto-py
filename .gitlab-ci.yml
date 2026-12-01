@@ -1,7 +1,7 @@
 variables:
-  CURRENT_BRANCH_NAME: "${INFRA_BRANCH}"
+  CURRENT_BRANCH_NAME: sk_python_demisto_py "${INFRA_BRANCH}"
 
 include:
   - file: .gitlab/ci/demisto-py/.gitlab-ci.yml
-    ref: "${INFRA_BRANCH}"
+    ref: sk_python_demisto_py # "${INFRA_BRANCH}"
     project: "${CI_PROJECT_NAMESPACE}/infra"

@@ -182,25 +182,14 @@ sed -i "${INPLACE[@]}" -e "${select_start_line}i\\
 \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ f.write(response.data)" demisto_client/demisto_api/api_client.py
 # End fix return str response
 # Fix file download name: use only the base name of the Content-Disposition filename
-python3 - demisto_client/demisto_api/api_client.py <<'EOF'
-import sys
-p = sys.argv[1]
-src = open(p).read()
-old = """            filename = re.search(r'filename=[\\'"]?([^\\'"\\s]+)[\\'"]?',
-                                 content_disposition).group(1)
-            path = os.path.join(os.path.dirname(path), filename)
-"""
-new = """            match = re.search(r'filename=[\\'"]?([^\\'"\\s]+)[\\'"]?',
-                              content_disposition)
-            # Use only the base name of the Content-Disposition filename
-            filename = os.path.basename(match.group(1).replace('\\\\', '/')) if match else ''
-            if filename not in ('', '.', '..'):
-                path = os.path.join(os.path.dirname(path), filename)
-"""
-if old not in src:
-    sys.exit("gen-code.sh: __deserialize_file filename block not found, update the file download name fix")
-open(p, 'w').write(src.replace(old, new))
-EOF
+sed -i "${INPLACE[@]}" -e 's/filename = re.search(r/match = re.search(r/' -e 's/^   \( *content_disposition)\).group(1)$/\1/' demisto_client/demisto_api/api_client.py
+select_line=`grep 'path = os.path.join(os.path.dirname(path), filename)' demisto_client/demisto_api/api_client.py -n | cut -f1 -d: | tail -1 | tr -d "\\n"`
+sed -i "${INPLACE[@]}" -e "${select_line}d" demisto_client/demisto_api/api_client.py
+sed -i "${INPLACE[@]}" -e "${select_line}i\\
+\ \ \ \ \ \ \ \ \ \ \ \ # Use only the base name of the Content-Disposition filename\\
+\ \ \ \ \ \ \ \ \ \ \ \ filename = os.path.basename(match.group(1)) if match else ''\\
+\ \ \ \ \ \ \ \ \ \ \ \ if filename not in ('', '.', '..'):\\
+\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ path = os.path.join(os.path.dirname(path), filename)" demisto_client/demisto_api/api_client.py
 # End fix file download name
 # remove files not used
 rm .travis.yml

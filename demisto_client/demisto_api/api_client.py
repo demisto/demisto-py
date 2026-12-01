@@ -553,7 +553,7 @@ class ApiClient(object):
             match = re.search(r'filename=[\'"]?([^\'"\s]+)[\'"]?',
                               content_disposition)
             # Use only the base name of the Content-Disposition filename
-            filename = os.path.basename(match.group(1).replace('\\', '/')) if match else ''
+            filename = os.path.basename(match.group(1)) if match else ''
             if filename not in ('', '.', '..'):
                 path = os.path.join(os.path.dirname(path), filename)
 

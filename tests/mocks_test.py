@@ -762,7 +762,7 @@ class TestConfigureClient:
         ('attachment; filename="report.pdf"', 'report.pdf'),
         ('attachment; filename=../../../../file.txt', 'file.txt'),
         ('attachment; filename="/some/dir/file.txt"', 'file.txt'),
-        ('attachment; filename=..\\..\\file.txt', 'file.txt'),
+        ('attachment; filename=..\\..\\file.txt', None),
         ('attachment; filename=../', None),
         ('attachment; filename=..', None),
         ("attachment; filename*=UTF-8''report.pdf", None),

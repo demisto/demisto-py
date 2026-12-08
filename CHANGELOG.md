@@ -3,6 +3,8 @@
 [PyPI History](https://pypi.org/project/demisto-py/#history)
 
 ## Unreleased
+
+## 3.3.2
 * Improved the handling of the `Content-Disposition` filename when downloading files. Only the base name of the filename is used, and a response without a `filename=` value no longer raises an error.
 
 ## 3.3.1

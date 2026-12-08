@@ -753,3 +753,50 @@ class TestConfigureClient:
 
         client = demisto_client.configure(base_url=HOST, api_key=API_KEY)
         assert expected_headers_as_dict.items() <= client.api_client.default_headers.items()
+
+
+@pytest.mark.parametrize(
+    'content_disposition, expected_name',
+    [
+        ('attachment; filename=report.pdf', 'report.pdf'),
+        ('attachment; filename="report.pdf"', 'report.pdf'),
+        ('attachment; filename=../../../../file.txt', 'file.txt'),
+        ('attachment; filename="/some/dir/file.txt"', 'file.txt'),
+        ('attachment; filename=..\\..\\file.txt', None),
+        ('attachment; filename=../', None),
+        ('attachment; filename=..', None),
+        ("attachment; filename*=UTF-8''report.pdf", None),
+    ]
+)
+def test_download_file_uses_content_disposition_base_name(
+    mocker: MockerFixture, tmp_path: Path, content_disposition: str, expected_name: Optional[str]
+):
+    """
+    Given:
+        a file response whose Content-Disposition filename is plain, contains path parts, or is missing
+
+    When:
+        downloading the file with download_file
+
+    Then:
+        make sure the file is written inside the configured temp folder, using only the base name
+        of the filename, or the random temp name when no usable name is given
+    """
+    temp_folder = tmp_path / 'downloads'
+    temp_folder.mkdir()
+    mock_response = create_mock_response(
+        body=b'file content',
+        headers={'Content-Type': 'application/octet-stream', 'Content-Disposition': content_disposition}
+    )
+
+    api_instance = demisto_client.configure(base_url=HOST, api_key=API_KEY)
+    api_instance.api_client.configuration.temp_folder_path = str(temp_folder)
+    mocker.patch.object(api_instance.api_client.rest_client, 'request', return_value=mock_response)
+
+    file_path = Path(api_instance.download_file('6@1770'))
+
+    assert file_path.parent == temp_folder
+    assert file_path.read_bytes() == b'file content'
+    if expected_name:
+        assert file_path.name == expected_name
+    assert [p.name for p in tmp_path.rglob('*') if p.is_file()] == [file_path.name]
